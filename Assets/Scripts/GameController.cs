@@ -14,6 +14,9 @@ public class GameController : MonoBehaviour
     int cntYou = 0;
     int cntCom = 0;
 
+    const int WinScore = 5;
+    bool gameOver = false;
+
     private void InitGame()
     {
         imgYou = GameObject.Find("ImgYou").GetComponent<Image>();
@@ -45,6 +48,7 @@ public class GameController : MonoBehaviour
 
     public void OnButtonClick(GameObject buttonObject)
     {
+        if (gameOver) return;
         Debug.Log(buttonObject.name + " clicked ");
         int you = int.Parse(buttonObject.name.Substring(0, 1));
         CheckResult(you);
@@ -83,6 +87,20 @@ public class GameController : MonoBehaviour
 
         txtYou.text = cntYou.ToString();
         txtCom.text = cntCom.ToString();
+
+        if (cntYou >= WinScore || cntCom >= WinScore)
+        {
+            gameOver = true;
+            GameResult.you = cntYou;
+            GameResult.com = cntCom;
+            GameResult.message = cntYou > cntCom ? "You win!" : "Computer wins!";
+            Invoke("GoGameOver", 1f);
+        }
+    }
+
+    void GoGameOver()
+    {
+        SceneManager.LoadScene("GameOverScene");
     }
 
     public void OnBackClick()
@@ -94,6 +112,7 @@ public class GameController : MonoBehaviour
     {
         cntYou = 0;
         cntCom = 0;
+        gameOver = false;
         txtYou.text = "0";
         txtCom.text = "0";
         txtResult.text = "Select the button below";

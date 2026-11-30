@@ -137,4 +137,45 @@ public static class BuildHomework
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
     }
+
+    [MenuItem("Tools/Build Game Over")]
+    static void BuildGameOver()
+    {
+        EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo();
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+
+        Camera cam = Camera.main;
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = new Color(0.2f, 0.29f, 0.37f, 1f);
+
+        GameObject canvas = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        SetupCanvas(canvas);
+        new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+
+        MakeText(canvas.transform, "TxtTitle", "Game Over", 110,
+                 Color.white, new Vector2(0, 300), new Vector2(1400, 150));
+        Text result = MakeText(canvas.transform, "TxtResult", "", 80,
+                 new Color(0.95f, 0.77f, 0.06f, 1f), new Vector2(0, 150), new Vector2(1400, 120));
+        Text score = MakeText(canvas.transform, "TxtScore", "", 60,
+                 Color.white, new Vector2(0, 40), new Vector2(1400, 100));
+        Button again = MakeButton(canvas.transform, "PlayAgainButton", "Play Again", new Vector2(0, -120), new Vector2(500, 120));
+        Button menu = MakeButton(canvas.transform, "MenuButton", "Menu", new Vector2(0, -280), new Vector2(500, 120));
+
+        GameObject manager = new GameObject("GameOverManager");
+        GameOverController gc = manager.AddComponent<GameOverController>();
+        gc.txtResult = result;
+        gc.txtScore = score;
+        UnityEventTools.AddVoidPersistentListener(again.onClick, new UnityAction(gc.OnPlayAgainClick));
+        UnityEventTools.AddVoidPersistentListener(menu.onClick, new UnityAction(gc.OnMenuClick));
+
+        EditorSceneManager.SaveScene(scene, "Assets/Scenes/GameOverScene.unity");
+
+        EditorBuildSettings.scenes = new[]
+        {
+            new EditorBuildSettingsScene("Assets/Scenes/MenuScene.unity", true),
+            new EditorBuildSettingsScene("Assets/Scenes/GameScene.unity", true),
+            new EditorBuildSettingsScene("Assets/Scenes/GameOverScene.unity", true)
+        };
+        Debug.Log("Game Over scene done.");
+    }
 }
